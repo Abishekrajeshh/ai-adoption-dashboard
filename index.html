@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Enterprise AI adoption</title>
+<meta name="description" content="An interactive dashboard of enterprise AI adoption and spend, on simulated data.">
+<meta property="og:title" content="Enterprise AI adoption">
+<meta property="og:description" content="Who uses AI at work, how much, and what it costs. Simulated data.">
+<meta property="og:image" content="https://enterprise-ai-adoption-dashboard.netlify.app/docs/screenshot.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23c2410c'/%3E%3Cpath d='M4 12V8M8 12V4M12 12V6' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<aside>
+  <div class="brand"><b>Enterprise AI</b><span>Adoption and spend</span></div>
+  <nav aria-label="Pages">
+    <a href="#overview"><svg viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="6" height="6" rx="1"/><rect x="11.5" y="2.5" width="6" height="6" rx="1"/><rect x="2.5" y="11.5" width="6" height="6" rx="1"/><rect x="11.5" y="11.5" width="6" height="6" rx="1"/></svg>Overview</a>
+    <a href="#usage"><svg viewBox="0 0 20 20"><path d="M3 17V9M8 17V4M13 17v-6M18 17V7"/></svg>Usage and cost</a>
+    <a href="#satisfaction"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M6.5 11.5c1.6 3 5.400 3 7 0M7.500 7.500v.5M12.500 7.500v.5"/></svg>Satisfaction</a>
+    <a href="#employees"><svg viewBox="0 0 20 20"><circle cx="7.500" cy="6.500" r="3"/><path d="M2 17c0-7 11-7 11 0M13 3.800a3 3 0 0 1 0 5.400M15 12.200c2 .7 3 2.300 3 4.800"/></svg>Employees</a>
+  </nav>
+  <p id="source"></p>
+  <p class="by"><a href="https://github.com/Abishekrajeshh/ai-adoption-dashboard">Code and data on GitHub</a></p>
+</aside>
+<main>
+  <header><h1 id="title">Executive overview</h1><span id="range"></span></header>
+  <p id="finding"></p>
+  <form id="filters" aria-label="Filters">
+    <label>Period ending<select id="f-end"></select></label>
+    <label>Reporting period<select id="f-len"><option value="12">Last 12 months</option><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></label>
+    <label>Department<select id="f-dept"></select></label>
+    <label>Region<select id="f-region"></select></label>
+    <label>Country<select id="f-country"></select></label>
+    <label>Platform<select id="f-plat"></select></label>
+    <label>Job level<select id="f-level"></select></label>
+    <button type="button" id="reset">Reset</button>
+  </form>
+  <p id="empty" hidden>No activity matches these filters. Widen one, or reset them.</p>
+
+  <section id="v-overview" hidden>
+    <div class="kpis" id="k-overview"></div>
+    <div class="seg big" id="metric" role="group" aria-label="Measure shown in the charts"></div>
+    <div class="grid">
+      <article class="w7"><div class="head"><h2 id="t-trend"></h2><div class="seg" id="grain" role="group" aria-label="Time grain"></div></div><div class="chart" id="c-trend"></div></article>
+      <article class="w5"><div class="head"><h2>Platform mix</h2></div><div class="chart" id="c-radar"></div></article>
+      <article class="w6"><div class="head"><h2>Department comparison</h2><small>Select one to filter</small></div><div id="c-dept"></div></article>
+      <article class="w6"><div class="head"><h2>Country leaders</h2><small>Drag to turn</small></div><div class="globe"><div id="c-globe"></div><div id="c-country"></div></div></article>
+    </div>
+  </section>
+
+  <section id="v-usage" hidden>
+    <div class="kpis" id="k-usage"></div>
+    <div class="grid">
+      <article class="w7"><div class="head"><h2>Monthly AI spend</h2></div><div class="chart" id="c-spend"></div></article>
+      <article class="w5"><div class="head"><h2>Spend by platform</h2><small>Select one to filter</small></div><div id="c-pspend"></div></article>
+      <article class="w12"><div class="head"><h2>Prompts per active user</h2><small>By department and month</small></div><div class="scroll" id="c-heat"></div></article>
+    </div>
+  </section>
+
+  <section id="v-satisfaction" hidden>
+    <div class="kpis" id="k-satisfaction"></div>
+    <div class="grid">
+      <article class="w7"><div class="head"><h2>Average rating over time</h2></div><div class="chart" id="c-sat"></div></article>
+      <article class="w5"><div class="head"><h2>How people rated their tool</h2><small>Responses</small></div><div id="c-dist"></div></article>
+      <article class="w6"><div class="head"><h2>Rating by department</h2><small>Out of 5</small></div><div id="c-sdept"></div></article>
+      <article class="w6"><div class="head"><h2>Rating by job level</h2><small>Out of 5</small></div><div id="c-slevel"></div></article>
+    </div>
+  </section>
+
+  <section id="v-employees" hidden>
+    <article><div class="head"><h2>Who uses AI, and how much</h2><small>Prompts per month over the period</small></div><div id="c-tiers"></div></article>
+    <article><div class="head"><h2>Employees</h2><input id="q" type="search" placeholder="Search ID, department or country" aria-label="Search employees"></div>
+      <div class="scroll"><table id="people"></table></div>
+      <div class="more"><span id="shown"></span><button type="button" id="more">Show 25 more</button></div>
+    </article>
+  </section>
+
+  <details id="own">
+    <summary>Use your own data</summary>
+    <p>Choose or paste a CSV with one row per employee per month. Required columns: month (YYYY-MM), employee, department, platform, prompts, spend. Optional: region, country, level, tokens, satisfaction (1 to 5). Give people who used nothing a row with 0 prompts so they count in the adoption rate. The data stays in this browser tab and is not saved.</p>
+    <label for="file">CSV file</label><input id="file" type="file" accept=".csv,.tsv,text/csv">
+    <label for="csv">Or paste CSV data</label>
+    <textarea id="csv" rows="6" spellcheck="false" placeholder="month,employee,department,country,level,platform,prompts,tokens,spend,satisfaction&#10;2026-11,E-1,Finance,Germany,Manager,Gemini,140,120000,22.50,4"></textarea>
+    <div class="row"><button type="button" id="load" class="primary">Load pasted data</button><button type="button" id="sample">Back to sample data</button><span id="msg" role="status"></span></div>
+  </details>
+</main>
+</div>
+<div id="tip" hidden></div>
+<script src="data.js"></script>
+<script src="land.js"></script>
+<script src="vendor/d3-array.min.js"></script>
+<script src="vendor/d3-geo.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
