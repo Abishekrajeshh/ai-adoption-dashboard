@@ -14,6 +14,8 @@ A company can say "93% of our people used AI this year" and still not know who r
 
 [Open the dashboard](https://enterprise-ai-adoption-dashboard.netlify.app/)
 
+The story behind it, on Medium: [The AI Budget Finished 7% Under. So Why Was November on Fire?](https://abishekrajeshh.medium.com/the-ai-budget-finished-7-under-so-why-was-november-on-fire-21556101003f)
+
 ## What it does
 
 - Filters every page by period, department, region, country, platform and job level.
